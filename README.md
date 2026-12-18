@@ -7,14 +7,14 @@ pump.fun sniper alerts: get pinged the second a dev with a winning record launch
   &nbsp;<a href="https://memecoinapi.com/keys"><b>Get an API key &rarr;</b></a>
 </p>
 
-![license](https://img.shields.io/badge/license-MIT-green) ![node](https://img.shields.io/badge/node-%3E%3D18-blue) ![deps](https://img.shields.io/badge/dependencies-0-brightgreen)
+[![npm version](https://img.shields.io/npm/v/pumpfun-sniper-alerts?color=14f195)](https://www.npmjs.com/package/pumpfun-sniper-alerts) [![npm downloads](https://img.shields.io/npm/dm/pumpfun-sniper-alerts)](https://www.npmjs.com/package/pumpfun-sniper-alerts) ![license](https://img.shields.io/badge/license-MIT-green) ![node](https://img.shields.io/badge/node-%3E%3D18-blue) ![deps](https://img.shields.io/badge/dependencies-0-brightgreen)
 
 ## Quick start
 
 ```bash
 export MEMECOINAPI_KEY=c2a_your_key        # PowerShell: $env:MEMECOINAPI_KEY="c2a_your_key"
-npx github:blixtrade/pumpfun-sniper-alerts
-npx github:blixtrade/pumpfun-sniper-alerts --min-grads 2 --min-rate 30 --min-dev-buy 1
+npx pumpfun-sniper-alerts
+npx pumpfun-sniper-alerts --min-grads 2 --min-rate 30 --min-dev-buy 1
 ```
 
 Make the key at [memecoinapi.com/keys](https://memecoinapi.com/keys). Calls cost a fraction of a cent each from prepaid credit; see [pricing](https://memecoinapi.com/pricing).
@@ -31,7 +31,7 @@ ALERT  ch,  FgpgEKXQH8smb12HQ8rJhjendG7hxXfrWGG8BKzYpump  dev: 1/1 graduated (10
 ## Use it from Node
 
 ```bash
-npm install github:blixtrade/pumpfun-sniper-alerts
+npm install pumpfun-sniper-alerts
 ```
 
 ```js
