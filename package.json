@@ -4,17 +4,21 @@
   "description": "pump.fun sniper alerts: get pinged the second a dev with a winning record launches a new coin (past graduations, graduation rate, dev buy). Alerts only, you decide what to buy. memecoinapi.com",
   "type": "module",
   "main": "index.js",
-  "exports": "./index.js",
+  "exports": {
+    "types": "./index.d.ts",
+    "import": "./index.js"
+  },
   "bin": {
     "pumpfun-sniper-alerts": "cli.js"
   },
   "files": [
     "index.js",
     "cli.js",
-    "lib"
+    "lib",
+    "index.d.ts"
   ],
   "scripts": {
-    "test": "node --test test/run.test.js"
+    "test": "node --test"
   },
   "keywords": [
     "memecoin",
@@ -48,5 +52,6 @@
   },
   "bugs": {
     "url": "https://github.com/blixtrade/pumpfun-sniper-alerts/issues"
-  }
+  },
+  "types": "./index.d.ts"
 }
