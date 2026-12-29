@@ -33,3 +33,28 @@ test('run accepts defaults, inclusive bounds and fractional buy thresholds', asy
   await run(parse(['--min-dev-buy', '0.5', '--once']));
   assert.equal(log.mock.callCount(), fx.launches.launches.filter((c) => c.creator_bought_sol >= 0.5).length);
 });
+
+test('bell is emitted only for TTY text output unless --no-bell is passed (#1)', async (t) => {
+  const original = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
+  const log = t.mock.method(console, 'log', () => {});
+  try {
+    for (const [isTTY, options, expectBell] of [
+      [false, [], false], [true, ['--no-bell'], false],
+      [true, [], true], [true, ['--json'], false],
+    ]) {
+      Object.defineProperty(process.stdout, 'isTTY', { configurable: true, value: isTTY });
+      reset();
+      log.mock.resetCalls();
+      await run(parse([...options, '--once']));
+      assert.ok(log.mock.callCount() > 0);
+      for (const { arguments: [text] } of log.mock.calls) {
+        assert.equal(text.startsWith('\x07'), expectBell, `isTTY=${isTTY} options=${options}`);
+        if (!expectBell) assert.doesNotMatch(text, /\x07/);
+        if (options.includes('--json')) assert.doesNotThrow(() => JSON.parse(text));
+      }
+    }
+  } finally {
+    if (original) Object.defineProperty(process.stdout, 'isTTY', original);
+    else delete process.stdout.isTTY;
+  }
+});
