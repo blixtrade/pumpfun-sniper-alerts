@@ -58,3 +58,25 @@ test('bell is emitted only for TTY text output unless --no-bell is passed (#1)',
     else delete process.stdout.isTTY;
   }
 });
+
+test('a failed creator lookup does not abort the remaining launches (#3)', async (t) => {
+  const first = '11111111111111111111111111111111';
+  const second = '22222222222222222222222222222222';
+  const launches = [{ mint: first, creator_bought_sol: 1 }, { mint: second, creator_bought_sol: 1 }];
+  const fetch = t.mock.method(globalThis, 'fetch', async (url) => {
+    const path = new URL(String(url)).pathname;
+    if (path === '/v1/memecoin/launches') return Response.json({ data: { launches } });
+    if (path === '/v1/memecoin/token/' + first + '/creator') return Response.json({ error: { message: 'mock creator failure' } }, { status: 500 });
+    if (path === '/v1/memecoin/token/' + second + '/creator') return Response.json({ data: { graduations: 2, launches: 3, graduation_rate_pct: 67 } });
+    throw new Error('Unexpected mock path: ' + path);
+  });
+  const errors = t.mock.method(console, 'error', () => {});
+  const seen = new Set();
+  const hits = await checkOnce(seen);
+  assert.deepEqual(hits.map((hit) => hit.coin.mint), [second]);
+  assert.equal(fetch.mock.callCount(), 3);
+  assert.equal(errors.mock.callCount(), 1);
+  assert.match(errors.mock.calls[0].arguments.join(' '), /mock creator failure/);
+  assert.equal((await checkOnce(seen)).length, 0);
+  assert.equal(fetch.mock.callCount(), 4);
+});
