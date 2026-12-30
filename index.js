@@ -15,8 +15,12 @@ export async function checkOnce(seen = new Set(), opts = {}) {
   for (const t of launches.filter((t) => !seen.has(t.mint))) {
     seen.add(t.mint);
     if ((t.creator_bought_sol || 0) < (opts.minDevBuy || 0)) continue;
-    const c = await call('/v1/memecoin/token/' + addr(t.mint, 'mint') + '/creator');
-    if (goodDev(c, opts)) hits.push({ coin: t, dev: c });
+    try {
+      const c = await call('/v1/memecoin/token/' + addr(t.mint, 'mint') + '/creator');
+      if (goodDev(c, opts)) hits.push({ coin: t, dev: c });
+    } catch (error) {
+      console.error('Skipping creator lookup for ' + t.mint + ': ' + (error?.message ?? String(error)));
+    }
   }
   return hits;
 }
