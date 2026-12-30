@@ -3,7 +3,7 @@ import { usd, pct, num, short, ago, yes, table } from './lib/format.js';
 export { API, KEY_URL, MemecoinApiError };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export const USAGE = 'Usage: pumpfun-sniper-alerts [--min-grads 1] [--min-rate 20] [--min-dev-buy 0] [--interval 10] [--once] [--json]';
+export const USAGE = 'Usage: pumpfun-sniper-alerts [--min-grads 1] [--min-rate 20] [--min-dev-buy 0] [--interval 10] [--once] [--json] [--no-bell]';
 
 /** Does this dev's record pass the filters? */
 export const goodDev = (c, { minGrads = 1, minRate = 20 } = {}) => (c.graduations || 0) >= minGrads && (c.graduation_rate_pct || 0) >= minRate;
@@ -43,7 +43,7 @@ export async function run(args) {
   const interval = numericFlag(args, 'interval', 10, 1);
   const seen = new Set();
   for (;;) {
-    for (const h of await checkOnce(seen, opts)) console.log(args.json ? JSON.stringify(h) : '\x07' + line(h));
+    for (const h of await checkOnce(seen, opts)) console.log(args.json ? JSON.stringify(h) : (process.stdout.isTTY && !args['no-bell'] ? '\x07' : '') + line(h));
     if (args.once) return null;
     await sleep(interval * 1000);
   }
